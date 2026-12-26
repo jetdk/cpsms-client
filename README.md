@@ -221,7 +221,9 @@ result = client.simple_send(to="4512345678", message="Hello!", from_="MyApp")
 
 Prefer send_sms: the GET variant puts the message and recipient in the URL,
 which infrastructure may log. Credentials still use the Authorization header.
-Line breaks are rejected. The simple send response may omit the segment count;
+Line breaks are rejected. HTTP 207 partial results preserve both successful and
+failed recipients, just as with send_sms and send_to_group. The simple send
+response may omit the segment count;
 the existing SMSResult.sms_amount fallback is 1, not a measured segment count.
 
 ### Viewing Logs

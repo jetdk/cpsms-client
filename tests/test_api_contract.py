@@ -107,6 +107,25 @@ async def test_simple_send(invoke):
     assert not request.url.userinfo
 
 
+@respx.mock
+async def test_simple_send_partial_success(invoke):
+    route = respx.get(
+        f"{BASE}/simplesend/{PHONE}%2C123/Hi/App"
+    ).mock(return_value=Response(207, json={
+        "success": [{"to": PHONE, "cost": 1}],
+        "error": [{"to": "123", "code": 409, "message": "Invalid number"}],
+    }))
+    result = await invoke("simple_send", f"{PHONE},123", "Hi", "App")
+    assert len(result.success) == len(result.errors) == 1
+    assert result.success[0].to == PHONE
+    assert result.success[0].cost == 1
+    assert result.errors[0].to == "123"
+    assert result.errors[0].code == 409
+    assert result.errors[0].message == "Invalid number"
+    assert route.call_count == 1
+    assert route.calls.last.request.headers["Authorization"] == AUTH
+
+
 @pytest.mark.parametrize("message", ["a\nb", "a\rb", ""])
 async def test_simple_send_rejects_invalid_message(invoke, message):
     with pytest.raises(ValueError):

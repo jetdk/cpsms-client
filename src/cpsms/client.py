@@ -294,7 +294,8 @@ class CPSMSClient(CPSMSClientBase):
             params=params,
         )
         _raise_for_error(
-            response, allow_partial=endpoint in {"send", "sendgroup"}
+            response,
+            allow_partial=endpoint.split("/", 1)[0] in {"send", "sendgroup", "simplesend"},
         )
         return response
 
@@ -392,7 +393,11 @@ class CPSMSClient(CPSMSClientBase):
         return SendResponse.from_dict(response.json())
 
     def simple_send(self, to: str, message: str, from_: str) -> SendResponse:
-        """Send one SMS using GET; prefer send_sms to avoid SMS data in URLs."""
+        """Send SMS using GET to recipient(s) specified as a string.
+
+        Partial successes (HTTP 207) are returned with per-recipient errors.
+        Prefer send_sms for list inputs and to avoid SMS data in URLs.
+        """
         response = self._request(
             "GET", self._simple_send_endpoint(to, message, from_)
         )
@@ -760,7 +765,8 @@ class AsyncCPSMSClient(CPSMSClientBase):
             params=params,
         )
         _raise_for_error(
-            response, allow_partial=endpoint in {"send", "sendgroup"}
+            response,
+            allow_partial=endpoint.split("/", 1)[0] in {"send", "sendgroup", "simplesend"},
         )
         return response
 
@@ -851,7 +857,11 @@ class AsyncCPSMSClient(CPSMSClientBase):
         return SendResponse.from_dict(response.json())
 
     async def simple_send(self, to: str, message: str, from_: str) -> SendResponse:
-        """Send one SMS using GET; prefer send_sms to avoid SMS data in URLs."""
+        """Send SMS using GET to recipient(s) specified as a string.
+
+        Partial successes (HTTP 207) are returned with per-recipient errors.
+        Prefer send_sms for list inputs and to avoid SMS data in URLs.
+        """
         response = await self._request(
             "GET", self._simple_send_endpoint(to, message, from_)
         )

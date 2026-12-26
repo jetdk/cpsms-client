@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cpsms-client"
-version = "1.0.0"
+dynamic = ["version"]
 description = "Python client for the CPSMS.dk SMS Gateway API"
 readme = "README.md"
 license = "MIT"
@@ -59,6 +59,9 @@ Repository = "https://github.com/jetdk/cpsms-client"
 Issues = "https://github.com/jetdk/cpsms-client/issues"
 Changelog = "https://github.com/jetdk/cpsms-client/blob/main/CHANGELOG.md"
 
+[tool.hatch.version]
+path = "src/cpsms/__init__.py"
+
 [tool.hatch.build.targets.sdist]
 include = [
     "/src",
@@ -98,10 +101,10 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["cpsms-client"]
+known-first-party = ["cpsms"]
 
 [tool.coverage.run]
-source = ["src/cpsms-client"]
+source = ["src/cpsms"]
 branch = true
 
 [tool.coverage.report]

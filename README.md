@@ -1,14 +1,14 @@
 # CPSMS-client
 
-[![PyPI version](https://badge.fury.io/py/cpsms.svg)](https://badge.fury.io/py/cpsms-client)
-[![Python Versions](https://img.shields.io/pypi/pyversions/cpsms.svg)](https://pypi.org/project/cpsms-client/)
+[![PyPI version](https://badge.fury.io/py/cpsms-client.svg)](https://badge.fury.io/py/cpsms-client)
+[![Python Versions](https://img.shields.io/pypi/pyversions/cpsms-client.svg)](https://pypi.org/project/cpsms-client/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A Python client for the [CPSMS.dk](https://cpsms.dk) SMS Gateway API with both synchronous and asynchronous support.
 
 ## Features
 
-- ✅ Full API coverage (SMS, Groups, Contacts, Logs)
+- ✅ All 19 documented API v2 operations (SMS, Groups, Contacts, SMS Flow, Logs)
 - ✅ Both sync and async clients
 - ✅ Type hints throughout
 - ✅ Dataclasses for all response objects
@@ -143,11 +143,12 @@ with CPSMSClient(username="user", api_key="key") as client:
     # Delete group (must be empty)
     client.delete_group(group_id=12345)
 
-    # Send SMS to entire group
+    # Send SMS to entire group with an optional cancellation reference
     result = client.send_to_group(
         to_group=12345,
         message="Hello VIP customers!",
-        from_="MyStore"
+        from_="MyStore",
+        reference="vip-campaign-1",
     )
 ```
 
@@ -182,7 +183,54 @@ with CPSMSClient(username="user", api_key="key") as client:
     client.delete_contact(group_id=12345, phone_number="4512345678")
 ```
 
+### SMS Flow
+
+SMS flows automatically send predefined sequences to enrolled contacts.
+
+```python
+from datetime import date
+from cpsms import CPSMSClient
+
+with CPSMSClient(username="user", api_key="key") as client:
+    flows = client.list_sms_flows()
+    if flows:
+        flow_id = flows[0].flow_id
+        client.add_sms_flow_member(
+            flow_id,
+            phone_number="4512345678",
+            contact_name="Example",
+            start_time=date.today(),  # Optional; server defaults to today
+        )
+        result = client.list_sms_flow_members(flow_id)
+        for member in result.members:
+            print(member.phone_number, member.start_time, member.next_sms)
+        # Removal preserves the contact record.
+        client.remove_sms_flow_member(flow_id, "4512345678")
+```
+
+All four methods are also available on AsyncCPSMSClient.
+The server validates the start date window (two years back to one year ahead)
+and rejects duplicate active memberships. Removing a nonexistent membership
+raises NotFoundError. The next SMS datetime preserves its Danish UTC offset.
+
+### Simple send (GET)
+
+```python
+result = client.simple_send(to="4512345678", message="Hello!", from_="MyApp")
+```
+
+Prefer send_sms: the GET variant puts the message and recipient in the URL,
+which infrastructure may log. Credentials still use the Authorization header.
+Line breaks are rejected. HTTP 207 partial results preserve both successful and
+failed recipients, just as with send_sms and send_to_group. The simple send
+response may omit the segment count;
+the existing SMSResult.sms_amount fallback is 1, not a measured segment count.
+
 ### Viewing Logs
+
+CPSMS limits this operation to one request every 120 seconds per account.
+Coordinate polling across processes and client instances; the client does not
+sleep, throttle or retry automatically.
 
 ```python
 from datetime import datetime, timedelta
@@ -215,7 +263,30 @@ with CPSMSClient(username="user", api_key="key") as client:
     client.delete_sms(reference="my-ref-123")
 ```
 
+### Timestamp compatibility
+
+Contact and log timestamps retain their legacy naive local datetime behavior
+by default. Opt in to timezone-aware UTC timestamps without changing the
+server request:
+
+```python
+from datetime import timezone
+from cpsms import CPSMSClient
+
+with CPSMSClient("user", "key", timestamp_timezone=timezone.utc) as client:
+    entries = client.get_log()
+```
+
+The same keyword is available on AsyncCPSMSClient. For scheduled sends and date
+filters, pass timezone-aware datetimes or Unix timestamps; naive input datetimes
+are interpreted in the system's local timezone.
+
 ## Error Handling
+
+HTTP 207 is a partial SMS success, not a request-level failure. Inspect both
+result.success and result.errors; retry only failed recipients after checking
+the error. The client does not automatically retry sends because duplicates
+can incur additional charges.
 
 ```python
 from cpsms import (
@@ -247,7 +318,9 @@ with CPSMSClient(username="user", api_key="key") as client:
 | `InsufficientCreditError` | 402 | Not enough SMS credits |
 | `ForbiddenError` | 403 | IP not whitelisted |
 | `NotFoundError` | 404 | Resource not found |
+| `NotAcceptableError` | 406 | Request rejected |
 | `ConflictError` | 409 | Operation conflict |
+| `InternalServerError` | 500 | API server error |
 | `BadRequestError` | 400 | Invalid parameters |
 | `CPSMSError` | * | Base exception for all API errors |
 
@@ -337,11 +410,7 @@ Maximum message length: **1530 characters** (10 SMS segments joined)
 ```bash
 # Clone the repository
 git clone https://github.com/jetdk/cpsms-client.git
-<<<<<<< HEAD
 cd cpsms-client
-=======
-cd cpsms
->>>>>>> 8cc22b3acf8430a6d0279ed57bee173b41907922
 
 # Install dev dependencies
 pip install -e ".[dev]"
@@ -353,7 +422,7 @@ pytest
 mypy src/cpsms
 
 # Run linting
-ruff check src/cpsms-client
+ruff check src/cpsms tests
 ```
 
 ## License

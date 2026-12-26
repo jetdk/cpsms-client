@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - Unreleased
+
+### Added
+
+- All four SMS Flow operations and typed response models in both clients.
+- GET simple send with encoded URL segments and line-break rejection.
+- Group SMS cancellation references.
+- NotAcceptableError (406) and InternalServerError (500).
+- Opt-in timezone-aware contact and log timestamps, retaining legacy defaults.
+- Regression tests for documented API responses and outgoing request contracts.
+
+### Fixed
+
+- Preserve HTTP 207 partial send results instead of raising a request-level error.
+- Parse list, object, string and non-JSON API errors.
+- Preserve explicit Unix timestamp zero in requests.
+- Correct README badges, merge conflict markers and development commands.
+- Document the log polling limit and safe retry behavior.
+- Centralize package version metadata, fix coverage/import configuration and
+  gate tag-based publishing on validation.
+
 ## [1.0.0] - 2025-12-04
 
 ### Added

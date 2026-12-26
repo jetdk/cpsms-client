@@ -82,7 +82,7 @@ class TestSendSMS:
         """Test handling partial send failures."""
         respx.post(f"{BASE_URL}/send").mock(
             return_value=Response(
-                200,
+                207,
                 json={
                     "success": [
                         {"to": "4512345678", "cost": 1, "smsAmount": 1}

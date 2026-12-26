@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, tzinfo
 from enum import Enum
 from typing import Any
 
@@ -167,7 +167,9 @@ class Contact:
     time_added: datetime | None = None
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> Contact:
+    def from_dict(
+        cls, data: dict[str, Any], *, timestamp_timezone: tzinfo | None = None
+    ) -> Contact:
         """Parse API response into Contact.
 
         Args:
@@ -177,8 +179,8 @@ class Contact:
             Parsed Contact object.
         """
         time_added = None
-        if "timeAdded" in data:
-            time_added = datetime.fromtimestamp(data["timeAdded"])
+        if data.get("timeAdded") is not None:
+            time_added = datetime.fromtimestamp(data["timeAdded"], tz=timestamp_timezone)
         return cls(
             phone_number=data["phoneNumber"],
             contact_name=data.get("contactName"),
@@ -210,7 +212,9 @@ class LogEntry:
     time_sent: datetime
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> LogEntry:
+    def from_dict(
+        cls, data: dict[str, Any], *, timestamp_timezone: tzinfo | None = None
+    ) -> LogEntry:
         """Parse API response into LogEntry.
 
         Args:
@@ -227,5 +231,54 @@ class LogEntry:
             user_reference=data.get("userReference"),
             dlr_status=data["dlrStatus"],
             dlr_status_text=data.get("dlrStatusText", ""),
-            time_sent=datetime.fromtimestamp(data["timeSent"])
+            time_sent=datetime.fromtimestamp(data["timeSent"], tz=timestamp_timezone)
+        )
+
+
+@dataclass
+class SMSFlow:
+    """An SMS drip sequence belonging to the account."""
+
+    flow_id: int
+    flow_name: str
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SMSFlow:
+        return cls(flow_id=int(data["flowId"]), flow_name=data["flowName"])
+
+
+@dataclass
+class SMSFlowMember:
+    """An active flow membership with its next timezone-aware send time."""
+
+    phone_number: str
+    contact_name: str | None
+    start_time: date
+    next_sms: datetime
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SMSFlowMember:
+        next_sms = datetime.fromisoformat(data["nextSms"])
+        if next_sms.utcoffset() is None:
+            raise ValueError("nextSms must include a UTC offset")
+        return cls(
+            phone_number=data["phoneNumber"],
+            contact_name=data.get("contactName"),
+            start_time=date.fromisoformat(data["startTime"]),
+            next_sms=next_sms,
+        )
+
+
+@dataclass
+class SMSFlowMembersResponse:
+    """The count and list of active members in an SMS flow."""
+
+    count: int
+    members: list[SMSFlowMember]
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SMSFlowMembersResponse:
+        return cls(
+            count=int(data["count"]),
+            members=[SMSFlowMember.from_dict(member) for member in data["members"]],
         )

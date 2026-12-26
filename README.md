@@ -17,6 +17,8 @@ A Python client for the [CPSMS.dk](https://cpsms.dk) SMS Gateway API with both s
 
 ## Installation
 
+**Requires Python 3.11 or newer.** CI and release validation cover Python 3.11–3.14. Python 3.10 and older are no longer supported starting with v1.1.0; use v1.0.0 if you cannot upgrade.
+
 ```bash
 pip install cpsms-client
 ```

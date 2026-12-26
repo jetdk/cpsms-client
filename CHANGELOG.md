@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.1.0] - Unreleased
 
+### Changed
+
+- Require Python 3.11 or newer (previously 3.10). Remove Python 3.10 from CI,
+  release validation and package classifiers; target Python 3.11 in Ruff and Mypy.
+
 ### Added
 
 - All four SMS Flow operations and typed response models in both clients.

@@ -2,7 +2,7 @@
 
 import inspect
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 import respx
@@ -34,7 +34,7 @@ AUTH = "Basic dGVzdDprZXk="
 async def invoke(request):
     """Use one set of request/response assertions for both public clients."""
     cls = CPSMSClient if request.param == "sync" else AsyncCPSMSClient
-    client = cls("test", "key", timestamp_timezone=timezone.utc)
+    client = cls("test", "key", timestamp_timezone=UTC)
 
     async def call(method, *args, **kwargs):
         result = getattr(client, method)(*args, **kwargs)
@@ -79,7 +79,7 @@ async def test_group_send_and_cancel(invoke):
     cancel = respx.delete(f"{BASE}/deletesms").mock(
         return_value=Response(200, json={"success": "SMS(s) deleted"})
     )
-    when = datetime(2030, 1, 1, tzinfo=timezone.utc)
+    when = datetime(2030, 1, 1, tzinfo=UTC)
     result = await invoke(
         "send_to_group", 42, "Hi", from_="App", timestamp=when, reference="group",
     )
@@ -229,7 +229,7 @@ async def test_contacts_and_membership(invoke):
         {"phoneNumber": "4587654321", "timeAdded": None},
     ]))
     contacts = await invoke("list_contacts", 42)
-    assert contacts[0].time_added == datetime(1970, 1, 1, tzinfo=timezone.utc)
+    assert contacts[0].time_added == datetime(1970, 1, 1, tzinfo=UTC)
     assert contacts[1].time_added is None
 
 
@@ -243,10 +243,10 @@ async def test_log_query_and_timezone(invoke):
     }]))
     entries = await invoke(
         "get_log", to=PHONE, from_date=0,
-        to_date=datetime(1970, 1, 1, 0, 1, tzinfo=timezone.utc),
+        to_date=datetime(1970, 1, 1, 0, 1, tzinfo=UTC),
     )
     assert route.call_count == 1
-    assert entries[0].time_sent == datetime(1970, 1, 1, tzinfo=timezone.utc)
+    assert entries[0].time_sent == datetime(1970, 1, 1, tzinfo=UTC)
 
 
 @pytest.mark.parametrize(("status", "exception"), [

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.1.0] - Unreleased
 
+### Changed
+
+- Require Python 3.11 or newer (previously 3.10). Remove Python 3.10 from CI,
+  release validation and package classifiers; target Python 3.11 in Ruff and Mypy.
+- Add stable Python 3.15 to CI, release validation and package classifiers.
+
 ### Added
 
 - All four SMS Flow operations and typed response models in both clients.
@@ -18,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Upgrade CI and release actions to Node.js 24-compatible versions.
+- Configure the async fixture loop scope explicitly and retain coverage reports
+  in GitHub Actions; authenticate Codecov uploads using the `CODECOV_TOKEN`
+  Actions secret in a separate job.
 - Preserve HTTP 207 partial send results instead of raising a request-level error.
 - Parse list, object, string and non-JSON API errors.
 - Preserve explicit Unix timestamp zero in requests.

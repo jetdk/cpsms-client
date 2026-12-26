@@ -8,7 +8,7 @@ from enum import Enum
 from typing import Any
 
 
-class SMSFormat(str, Enum):
+class SMSFormat(str, Enum):  # noqa: UP042 - preserve existing str() behavior
     """SMS encoding format.
 
     Attributes:

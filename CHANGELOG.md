@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Upgrade CI and release actions to Node.js 24-compatible versions.
+- Configure the async fixture loop scope explicitly and retain coverage reports
+  in GitHub Actions; authenticate Codecov uploads using OIDC in a separate job.
 - Preserve HTTP 207 partial send results instead of raising a request-level error.
 - Parse list, object, string and non-JSON API errors.
 - Preserve explicit Unix timestamp zero in requests.

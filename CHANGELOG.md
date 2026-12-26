@@ -12,7 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require Python 3.11 or newer (previously 3.10). Remove Python 3.10 from CI,
   release validation and package classifiers; target Python 3.11 in Ruff and Mypy.
 - Add stable Python 3.15 to CI, release validation and package classifiers.
-  Test Python 3.16 pre-releases in CI as a non-blocking compatibility check.
 
 ### Added
 

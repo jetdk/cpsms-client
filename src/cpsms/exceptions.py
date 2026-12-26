@@ -58,3 +58,11 @@ class BadRequestError(CPSMSError):
     There is something wrong with the request parameters.
     """
     pass
+
+
+class NotAcceptableError(CPSMSError):
+    """The API rejected the request (HTTP 406)."""
+
+
+class InternalServerError(CPSMSError):
+    """The API encountered a server error (HTTP 500)."""

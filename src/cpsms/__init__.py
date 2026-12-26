@@ -22,6 +22,8 @@ from cpsms.exceptions import (
     CPSMSError,
     ForbiddenError,
     InsufficientCreditError,
+    InternalServerError,
+    NotAcceptableError,
     NotFoundError,
 )
 from cpsms.models import (
@@ -31,11 +33,14 @@ from cpsms.models import (
     LogEntry,
     SendResponse,
     SMSError,
+    SMSFlow,
+    SMSFlowMember,
+    SMSFlowMembersResponse,
     SMSFormat,
     SMSResult,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __author__ = "Jerome Thorstenson"
 __email__ = "jetdk81@gmail.com"
 
@@ -52,6 +57,9 @@ __all__ = [
     "Group",
     "Contact",
     "LogEntry",
+    "SMSFlow",
+    "SMSFlowMember",
+    "SMSFlowMembersResponse",
     # Exceptions
     "CPSMSError",
     "AuthenticationError",
@@ -60,4 +68,6 @@ __all__ = [
     "NotFoundError",
     "ConflictError",
     "BadRequestError",
+    "NotAcceptableError",
+    "InternalServerError",
 ]

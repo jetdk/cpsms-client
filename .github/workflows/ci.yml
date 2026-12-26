@@ -41,7 +41,7 @@ jobs:
 
       - name: Run tests
         run: |
-          python -m pytest tests/ -v --cov=src/cpsms --cov-report=term-missing --cov-report=xml
+          python -m pytest tests/ -v --cov=src/cpsms --cov-branch --cov-report=term-missing --cov-report=xml
 
       - name: Save coverage report
         if: matrix.python-version == '3.12'
@@ -54,12 +54,11 @@ jobs:
   coverage:
     name: Upload coverage to Codecov
     needs: test
-    # Fork PRs cannot obtain an OIDC token; their coverage artifact is still available.
+    # Fork PRs cannot access repository secrets; their coverage artifact is still available.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
     # Coverage reporting is optional, but make upload failures visible.
     continue-on-error: true
     steps:
@@ -71,10 +70,19 @@ jobs:
         with:
           name: coverage-python-3.12
 
-      - name: Upload coverage
+      - name: Check Codecov upload token
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        run: |
+          if [ -z "$CODECOV_TOKEN" ]; then
+            echo "::error::Configure the CODECOV_TOKEN repository Actions secret to enable Codecov uploads."
+            exit 1
+          fi
+
+      - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v7.2.0
         with:
-          use_oidc: true
+          token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage.xml
           disable_search: true
           plugins: noop

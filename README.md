@@ -420,12 +420,21 @@ pip install -e ".[dev]"
 # Run tests
 pytest
 
+# Generate line and branch coverage
+pytest --cov --cov-branch --cov-report=xml
+
 # Run type checking
 mypy src/cpsms
 
 # Run linting
 ruff check src/cpsms tests
 ```
+
+CI retains the XML coverage report from Python 3.12 as a workflow artifact.
+To enable Codecov uploads, activate the repository in Codecov and add its
+repository upload token as the GitHub Actions secret `CODECOV_TOKEN`.
+The separate coverage upload job is non-blocking and does not run on fork PRs.
+Never commit the token to the repository.
 
 ## License
 
